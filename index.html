@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved two mega hydroelectric projects worth Rs. 40,175.33 crore in Arunachal Pradesh to strengthen renewable energy generation and energy security in the North-Eastern Region. Which of the following correctly matches the hydroelectric project with its installed capacity and estimated cost?", options:["Kamala Hydro Electric Project – 1200 MW – Rs. 14,105.83 crore","Kalai-II Hydro Electric Project – 1720 MW – Rs. 26,069.5 crore","Kalai-II Hydro Electric Project – 1200 MW – Rs. 14,105.83 crore","Kamala Hydro Electric Project – 1500 MW – Rs. 20,500 crore"], answer:2},
+
+{q:"The Union Cabinet approved the Nutrient Based Subsidy (NBS) rates for the Kharif Season 2026 on Phosphatic and Potassic (P&K) fertilizers with a budgetary allocation of Rs. 41,533.81 crore. During the same meeting, approval was also granted for Jaipur Metro Phase-II. What is the length and estimated cost of Jaipur Metro Phase-II?", options:["32 km – Rs. 9,750 crore","41 km – Rs. 13,037.66 crore","48 km – Rs. 15,500 crore","52 km – Rs. 17,240 crore"], answer:1},
+
+{q:"Union Minister of State Jayant Chaudhary initiated a campaign to establish the Skills Outcomes Fund (SOF) aimed at enhancing livelihood opportunities for youth from low-income backgrounds. Which organisation is anchoring this initiative under the Ministry of Skill Development and Entrepreneurship (MSDE)?", options:["National Skill Development Corporation (NSDC)","National Career Service (NCS)","Directorate General of Training (DGT)","Small Industries Development Bank of India (SIDBI)"], answer:0},
+
+{q:"NITI Aayog released the report titled “From Borrowers to Builders: Women and India’s Evolving Credit Market”. According to the report, women in India collectively hold a credit portfolio amounting to:", options:["Rs. 52 lakh crore","Rs. 61 lakh crore","Rs. 76 lakh crore","Rs. 88 lakh crore"], answer:2},
+
+{q:"India officially withdrew its proposal to host the Conference of Parties (COP33) Climate Summit under the United Nations Framework Convention on Climate Change (UNFCCC) in 2028. Following India’s withdrawal, which country emerged as the sole bidder to host COP33?", options:["Japan","South Korea","Indonesia","Australia"], answer:1},
+
+{q:"Union Minister of State Dr. Jitendra Singh announced the establishment of a Seismological Observatory and Doppler Weather Radar (DWR) in Jammu and Kashmir under Mission Mausam. In which districts will these facilities be established?", options:["Srinagar and Baramulla","Kishtwar and Doda","Jammu and Udhampur","Leh and Kargil"], answer:1},
+
+{q:"The Aluminium Extrusion Manufacturers Association of India (ALEMAI) launched the ‘Aluminium Bharat’ initiative to strengthen domestic manufacturing and industrial competitiveness. Which Union Minister unveiled this initiative?", options:["Ashwini Vaishnaw","Hardeep Singh Puri","Jitin Prasada","Piyush Goyal"], answer:2},
+
+{q:"NTPC Limited signed a strategic non-binding Memorandum of Understanding (MoU) with France’s Électricité de France (EDF) to explore collaboration in nuclear energy projects in India. Which technology developed by EDF is proposed for collaboration?", options:["Small Modular Reactor (SMR)","European Pressurised Reactor (EPR)","Pressurised Heavy Water Reactor (PHWR)","Fast Breeder Reactor (FBR)"], answer:1},
+
+{q:"The Indian Council of Agricultural Research (ICAR) constituted a Special Task Force (STF) to strengthen agricultural resilience amid geopolitical disruptions. Which water-saving cultivation method was highlighted as a key focus area?", options:["System of Rice Intensification (SRI)","Hydroponic Farming","Direct Seeding of Rice (DSR)","Vertical Rice Farming"], answer:2},
+
+{q:"India was elected by acclamation to multiple subsidiary bodies of the United Nations Economic and Social Council (ECOSOC). Which of the following bodies elected India for the 2027–2030 term?", options:["Commission on Science and Technology for Development (CSTD)","United Nations Human Rights Council (UNHRC)","International Court of Justice (ICJ)","International Maritime Organization (IMO)"], answer:0},
+
+{q:"During the 1st Bi-Monthly Monetary Policy of FY27, the Reserve Bank of India (RBI) under Governor Dr. Sanjay Malhotra reduced the GDP growth forecast for FY27. What growth projection was announced by RBI for FY27?", options:["7.4%","7.1%","6.9%","6.2%"], answer:2},
+
+{q:"Nasscom Foundation appointed a new Chairperson with over 35 years of experience in the technology sector. Who was appointed as the new Chairperson of Nasscom Foundation?", options:["Salil Parekh","UB Pravin Rao","Debjani Ghosh","Rostow Ravanan"], answer:1},
+
+{q:"James Warren Whittaker, who recently passed away at the age of 97, was globally recognised for achieving which historic feat?", options:["First climber to scale K2 without oxygen","First American to summit Mount Everest","First mountaineer to cross Antarctica solo","First person to climb all Seven Summits"], answer:1},
+
+{q:"Central Reserve Police Force (CRPF) Valour Day, also known as Shaurya Diwas, is observed every year on April 9 to commemorate the bravery of CRPF personnel during which battle?", options:["Battle of Rezang La","Battle of Longewala","Battle of Sardar Post","Battle of Haji Pir"], answer:2},
+
+{q:"Puducherry Election Commission deployed a saree-clad humanoid robot named ‘Nila’ at a polling booth to welcome and guide voters. Which company developed this robot?", options:["AgniKul Cosmos","Robo Mirror","Asimov Robotics","Gridbots Technologies"], answer:1},
+
+{q:"Pradhan Mantri MUDRA Yojana (PMMY), which completed 11 years in April 2026, provides collateral-free loans to non-farm micro and small enterprises. Which category under PMMY covers loans between Rs. 5 lakh and Rs. 10 lakh?", options:["Shishu","Kishore","Tarun","Tarun Plus"], answer:2},
+
+{q:"The Ministry of Civil Aviation (MoCA) approved the development of Warangal Airport and Adilabad Airport in Telangana. Which organisation will build the civilian terminal for Adilabad Airport?", options:["Directorate General of Civil Aviation (DGCA)","Airports Economic Regulatory Authority (AERA)","Airports Authority of India (AAI)","Hindustan Aeronautics Limited (HAL)"], answer:2},
+
+{q:"The Pension Fund Regulatory and Development Authority (PFRDA) approved PPFAS Asset Management Company (AMC) to sponsor a pension fund under the National Pension System (NPS). In which year was NPS initially launched for government employees?", options:["2001","2004","2007","2009"], answer:1},
+
+{q:"The National Highways Authority of India (NHAI) launched the ‘Arogya Van’ initiative to develop thematic corridors of medicinal plantations along National Highways. During Phase 1, the initiative covers approximately:", options:["42.8 hectares","50.4 hectares","62.8 hectares","78.2 hectares"], answer:2},
+
+{q:"Financial Intelligence Unit-India (FIU-IND) signed an MoU with the Indian Cyber Crime Coordination Centre (I4C) to strengthen efforts against cyber fraud and financial crimes. Under which ministry does FIU-IND function?", options:["Ministry of Electronics and Information Technology","Ministry of Home Affairs","Ministry of Corporate Affairs","Ministry of Finance"], answer:3},
+
+{q:"The fourth edition of the India–Egypt Joint Special Forces Exercise ‘Cyclone-IV’ was conducted at the Rangers Forces Headquarters in Anshas. Which country hosted the exercise?", options:["India","Saudi Arabia","Egypt","United Arab Emirates"], answer:2},
+
+{q:"According to the ‘India Tech Annual Funding Report 2026’ released by Tracxn, India ranked as which highest-funded country globally in FY26?", options:["Second","Third","Fourth","Fifth"], answer:2},
+
+{q:"NPCI Bharat BillPay Limited (NBBL) onboarded Axis Bank on its Banking Connect platform. More than how many merchants are already connected to this platform?", options:["2,800","3,600","4,800","6,200"], answer:2},
+
+{q:"CSB Bank launched its first dedicated retail savings product named ‘SMART SAVE ACCOUNT’. What is the maximum interest rate offered on sweep-in fixed deposits under this account?", options:["6.25%","6.75%","7%","7.5%"], answer:2},
+
+{q:"The Appointments Committee of the Cabinet (ACC) appointed Sanjay Khanna as the Chairman and Managing Director (CMD) of Bharat Petroleum Corporation Limited (BPCL). Before this appointment, he served in which position at BPCL?", options:["Director (Marketing)","Director (Finance)","Director (Human Resources)","Director (Refineries)"], answer:3},
+
+{q:"Indian Space Research Organisation (ISRO) successfully conducted the Integrated Air Drop Test-02 (IADT-02) for the Gaganyaan Mission at Sriharikota. How many parachutes of four different types were deployed during the operation?", options:["6","8","10","12"], answer:2},
+
+{q:"Meta Platforms Inc. launched its new Artificial Intelligence (AI) model ‘Muse Spark’ under which AI series?", options:["Orion Series","Nova Series","Avocado Series","Quantum Series"], answer:2},
+
+{q:"India’s oldest living Test cricketer C.D. Gopinath passed away in Chennai at the age of 96. He was recognised as the world’s second-oldest living Test cricketer after:", options:["Geoffrey Boycott","Neil Harvey","Garfield Sobers","Richie Benaud"], answer:1},
+
+{q:"World Homeopathy Day is observed annually on April 10 to commemorate the birth anniversary of Dr. Christian Friedrich Samuel Hahnemann. What was the theme for World Homeopathy Day 2026?", options:["Homeopathy for All","Healing Through Nature","Homoeopathy for Sustainable Health","Integrative Medicine for Humanity"], answer:2},
+
+{q:"Telangana’s AI innovation hub Aikam signed an MoU with Deakin University, Australia, to advance AI research, skilling, and innovation. In which city was this MoU signed?", options:["Visakhapatnam","Bengaluru","Hyderabad","Pune"], answer:2},
+
+{q:"Vice President C. P. Radhakrishnan released the updated edition of the Constitution of India in the Sindhi language. The second edition was released in which script?", options:["Roman Script","Urdu Script","Persian Script","Gurumukhi Script"], answer:1},
+
+{q:"Doordarshan and the Indian Council for Cultural Relations (ICCR) signed an MoU to promote Indian art and culture globally. What is the validity period of the agreement?", options:["One year","Two years","Three years","Five years"], answer:2},
+
+{q:"The Government of Gujarat signed an MoU with Taiwan-linked Allegiance International Company Limited to develop an Indo-Taiwan Industrial Park. The project is proposed in which region?", options:["Ahmedabad–Gandhinagar","Surat–Hazira","Rajkot–Morbi","Sanand–Dholera"], answer:3},
+
+{q:"HUDCO and NBCC signed two MoUs related to redevelopment and asset monetisation projects. Which site in New Delhi is planned for redevelopment under the first MoU?", options:["Vigyan Bhawan","August Kranti Bhawan","Rail Bhawan","Krishi Bhawan"], answer:1},
+
+{q:"The 7th edition of the India–Uzbekistan Joint Military Exercise ‘DUSTLIK 2026’ commenced in Namangan, Uzbekistan. How many personnel were part of the Indian contingent?", options:["45","50","55","60"], answer:3},
+
+{q:"The Reserve Bank of India (RBI) unveiled its medium-term strategy framework ‘Utkarsh 2029’. Which project under this framework aims to modernise currency management systems?", options:["Project Nabh","Project Sa-Mudra","Project Udaan","Project Sampark"], answer:1},
+
+{q:"SEBI launched three new IT platforms including SUPCOMS 2.1 and the e-adjudication portal. Which platform is specifically designed to automate analysis of cyber audit reports and identify compliance gaps?", options:["SUPCOMS 2.1","PRAVAAH","C-SAC","SCORES 2.0"], answer:2},
+
+{q:"Paytm introduced biometric authentication for UPI payments and cardless ATM withdrawals following RBI’s revised 2-factor authentication rules. What is the maximum limit for cardless ATM withdrawals per transaction?", options:["Rs. 2,000","Rs. 5,000","Rs. 7,500","Rs. 10,000"], answer:3},
+
+{q:"Central Ayurveda Research Institute (CARI), Bengaluru became the first institute under CCRAS to receive ISO 15189:2022 accreditation in Biochemistry and Haematology. What does ISO 15189:2022 primarily focus on?", options:["Pharmaceutical exports and trade","Digital governance in healthcare","Quality management systems and technical competence in medical laboratories","Traditional medicine licensing standards"], answer:2},
+
+{q:"NASA’s Artemis II lunar mission successfully returned to Earth after a 10-day mission around the moon. What was the name of NASA’s Orion capsule used for the mission?", options:["Endeavour","Legacy","Integrity","Discovery"], answer:2},
+
+{q:"At the 2026 Asian Wrestling Championships held in Bishkek, Kyrgyzstan, India secured the fifth position with a total of how many medals?", options:["12","15","17","20"], answer:2},
+
+{q:"At the 2026 Asian Boxing Championships held in Ulaanbaatar, Mongolia, India finished second in the medal standings. How many gold medals were won by India?", options:["3","4","5","6"], answer:2},
+
+{q:"National Safe Motherhood Day is observed annually on April 11 in India. The date was chosen to honour the birth anniversary of:", options:["Sarojini Naidu","Kasturba Gandhi","Vijayalakshmi Pandit","Annie Besant"], answer:0},
+
+{q:"Prime Minister Narendra Modi inaugurated the Delhi–Dehradun Economic Corridor during his visit to Uttarakhand and Uttar Pradesh. What is the length of this six-lane economic corridor?", options:["150 km","178 km","213 km","250 km"], answer:2},
+
+{q:"The Ministry of Commerce and Industry notified Startup India Fund of Funds 2.0 with a corpus of Rs. 10,000 crore. Which institution will act as the primary implementation agency for the scheme?", options:["NABARD","SIDBI","EXIM Bank","IFCI"], answer:1},
+
+{q:"Andhra Pradesh Chief Minister N. Chandrababu Naidu inaugurated India’s first open-access Amaravati Quantum Reference Facility (AQRF). The facility operates near which temperature?", options:["Minus 100°C","Minus 150°C","Minus 200°C","Minus 273°C"], answer:3},
+
+{q:"The Ministry of Labour & Employment signed MoUs with Porter and Gigin Technologies to boost job creation through the National Career Service (NCS) portal. Porter aims to generate how many opportunities annually?", options:["2 lakh","4 lakh","6 lakh","10 lakh"], answer:1},
+
+{q:"Indian Army’s Trishakti Corps launched ‘Radio Sikkim Sundari’ near the India–China border in East Sikkim. What is the FM frequency of this community radio station?", options:["88.2 FM","88.4 FM","88.8 FM","89.2 FM"], answer:2},
+
+{q:"The Indian Air Force (IAF) signed an agreement with GE Aerospace to establish an in-country depot facility for F404-IN20 engines. What is the primary purpose of this facility?", options:["Manufacturing civilian aircraft engines","Exporting defence aviation systems","Developing satellite launch vehicles","Maintaining, repairing, and overhauling aircraft engines"], answer:3},
+
+{q:"According to the Worldline Report 2025 titled “India Digital Payments Report – Year 2025 in Review”, India’s Unified Payments Interface (UPI) processed how many billion transactions during 2025?", options:["172.2 billion","198.7 billion","228.5 billion","299.74 billion"], answer:3},
+
+];
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1200;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
